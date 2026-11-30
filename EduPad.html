@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EduPad</title>
+<style>
+:root{--navy:#0b1f4d;--blue:#1e6bff;--ice:#eaf3ff;--bg:#eaf3ff;--card:#ffffff;--text:#0b1f4d;--muted:#5a6b8c;--line:#c9dcf7;--good:#14804a;--goodbg:#dcf5e7;--bad:#b3261e;--badbg:#fde4e2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#081230;--card:#0f1d45;--text:#eaf3ff;--muted:#9db2da;--line:#233a73;--good:#6ee7a3;--goodbg:#10382a;--bad:#ff9a92;--badbg:#44181a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#081230;--card:#0f1d45;--text:#eaf3ff;--muted:#9db2da;--line:#233a73;--good:#6ee7a3;--goodbg:#10382a;--bad:#ff9a92;--badbg:#44181a;color-scheme:dark}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.hidden{display:none!important}
+.app{height:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;padding:0 12px}
+header{display:flex;align-items:center;gap:10px;padding:12px 0 8px}
+.logo{width:40px;height:40px;border-radius:10px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;border:2px solid var(--blue);flex:none}
+header b{font-size:18px}header small{display:block;color:var(--muted);font-size:12px}
+#tabs{display:flex;gap:6px;padding-bottom:8px}
+#tabs button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:10px 4px;font-size:14px;font-weight:600;cursor:pointer}
+#tabs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+main{flex:1;min-height:0}
+.pane{height:100%;overflow-y:auto;padding-bottom:12px}
+#t-ai{display:flex;flex-direction:column;overflow:hidden}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+h1,h2{margin:0 0 8px}h2{font-size:17px}p{color:var(--muted);line-height:1.5}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:12px;padding:14px 20px;font-size:16px;font-weight:600;cursor:pointer;width:100%;margin-top:12px}
+.btn.alt{background:transparent;color:var(--blue);border:2px solid var(--blue)}
+.btn.del{background:transparent;color:var(--bad);border:2px solid var(--bad);padding:10px;font-size:14px}
+.quizrow{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;cursor:pointer}
+.quizrow p{margin:2px 0 0;font-size:13px}
+.tag{background:var(--ice);color:var(--navy);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--blue);width:0;transition:width .3s}
+.top{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+.flag{display:flex;justify-content:center;margin:10px 0 16px}
+.flag svg{width:240px;max-width:80%;height:auto;border:1px solid var(--line);border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--text);border:2px solid var(--line);border-radius:12px;padding:14px;margin:8px 0;font-size:16px;cursor:pointer}
+.opt:hover:not([disabled]){border-color:var(--blue)}
+.opt.good{border-color:var(--good);background:var(--goodbg);color:var(--good);font-weight:600}
+.opt.bad{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.score{font-size:48px;font-weight:800;color:var(--blue);text-align:center;margin:6px 0}
+.rev,.row{border-top:1px solid var(--line);padding:10px 0;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.row small{color:var(--muted);display:block}
+.pct{font-weight:700;min-width:48px;text-align:right}
+.x{background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 8px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{box-sizing:border-box;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-size:16px;padding:12px}
+input,select{width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
+.err{color:var(--bad);font-size:13px;min-height:16px;margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{background:var(--ice);color:var(--navy);border-radius:12px;padding:10px 6px;text-align:center}
+.stat b{display:block;font-size:20px}.stat span{font-size:11px}
+.level{display:flex;justify-content:space-between;margin:14px 0 6px;font-weight:600}
+.gbar{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.gbar i{display:block;height:100%;background:var(--blue);width:0;transition:width .4s}
+.empty{color:var(--muted);font-size:14px;text-align:center;padding:10px}
+svg{max-width:100%}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none;align-items:center}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.chips select{width:auto;padding:7px;font-size:13px;flex:none}
+#aMsgs{flex:1;overflow-y:auto;padding:4px 0 10px}
+.b{max-width:88%;padding:11px 14px;border-radius:16px;margin:8px 0;line-height:1.55;font-size:15px;overflow-wrap:anywhere}
+.b.u{background:var(--blue);color:#fff;margin-left:auto;border-bottom-right-radius:4px;white-space:pre-wrap}
+.b.a{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.b.err{color:var(--bad)}
+.b pre{background:var(--ice);color:var(--navy);padding:10px;border-radius:8px;overflow-x:auto;font-size:13px}
+.b code{background:var(--ice);color:var(--navy);padding:1px 5px;border-radius:5px;font-size:13px}
+.welcome{text-align:center;padding:14px 6px;color:var(--muted)}
+.welcome h2{color:var(--text);font-size:20px}
+.starts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.abar{display:flex;gap:8px;padding:6px 0 4px;align-items:flex-end}
+.abar textarea{flex:1;resize:none;max-height:120px;border-radius:14px}
+.send{border:0;background:var(--blue);color:#fff;border-radius:14px;padding:13px 18px;font-size:16px;font-weight:600;cursor:pointer}
+.send.stop{background:var(--bad)}
+.note{font-size:11px;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><div class="logo">EP</div><div><b>EduPad</b><small>One Device. Endless Learning.</small></div></header>
+  <nav id="tabs">
+    <button data-tab="quiz" class="on">📝 Quizzes</button>
+    <button data-tab="prog">📊 Progress</button>
+    <button data-tab="ai">🎓 AI Tutor</button>
+  </nav>
+  <main>
+    <section id="t-quiz" class="pane">
+      <div id="qHome" class="card"><h1>Choose a quiz</h1><p>Your score is saved to Progress automatically.</p><div id="qList"></div></div>
+      <div id="qPlay" class="card hidden">
+        <div class="top"><span id="qnum"></span><span id="qscore"></span></div>
+        <div class="bar"><i id="prog"></i></div>
+        <h2 id="qtitle"></h2>
+        <div class="flag" id="flag"></div>
+        <div id="opts"></div>
+        <button class="btn hidden" id="next">Next</button>
+      </div>
+      <div id="qRes" class="card hidden">
+        <h2 style="text-align:center">Quiz complete</h2>
+        <div class="score" id="final"></div>
+        <p style="text-align:center" id="msg"></p>
+        <p style="text-align:center;color:var(--good);margin:0" id="saved"></p>
+        <div id="review"></div>
+        <button class="btn" id="again">Try again</button>
+        <button class="btn alt" id="menu">Back to quizzes</button>
+        <button class="btn alt" id="toProg">See my progress</button>
+      </div>
+    </section>
+
+    <section id="t-prog" class="pane hidden">
+      <div class="card">
+        <h2>Add a quiz score</h2>
+        <label for="pQuiz">Quiz</label><select id="pQuiz"></select>
+        <div id="pOtherWrap" class="hidden"><label for="pOther">Quiz name</label><input id="pOther" type="text" maxlength="40" placeholder="e.g. Maths Test 1"></div>
+        <label for="pPct">Your score (%)</label>
+        <input id="pPct" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="Enter a number from 0 to 100">
+        <div class="err" id="pErr"></div>
+        <button class="btn" id="pAdd">Save score</button>
+      </div>
+      <div class="card">
+        <h2>Your progress</h2>
+        <div id="pNo" class="empty">No scores yet. Take a quiz or add a score above.</div>
+        <div id="pDash" class="hidden">
+          <div class="stats">
+            <div class="stat"><b id="pAvg">0%</b><span>Average</span></div>
+            <div class="stat"><b id="pBest">0%</b><span>Best</span></div>
+            <div class="stat"><b id="pLast">0%</b><span>Latest</span></div>
+            <div class="stat"><b id="pCnt">0</b><span>Attempts</span></div>
+          </div>
+          <div class="level"><span id="pLvl"></span><span id="pGtxt"></span></div>
+          <div class="gbar"><i id="pGbar"></i></div>
+          <p id="pMsg"></p>
+          <div id="pChart"></div>
+        </div>
+        <label for="pGoal">Target score (%)</label>
+        <input id="pGoal" type="number" inputmode="numeric" min="1" max="100" value="80">
+      </div>
+      <div class="card"><h2>Average by quiz</h2><div id="pBy"></div></div>
+      <div class="card"><h2>History</h2><div id="pHist"></div><button class="btn del hidden" id="pClear">Clear all scores</button></div>
+    </section>
+
+    <section id="t-ai" class="pane hidden">
+      <div class="chips" id="aChips">
+        <select id="aLvl" aria-label="Level"><option>School (Class 1–5)</option><option>School (Class 6–8)</option><option selected>School (Class 9–12)</option><option>College</option></select>
+        <button class="chip" id="aClr">New chat</button>
+      </div>
+      <div id="aMsgs"></div>
+      <div class="abar"><textarea id="aIn" rows="1" placeholder="Ask any study question…"></textarea><button class="send" id="aGo">Send</button></div>
+      <div class="note">EduPad AI can make mistakes. Check important answers with your teacher or textbook.</div>
+    </section>
+  </main>
+</div>
+
+<script>
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function r1(n){return Math.round(n*10)/10}
+function avg(a){return a.length?a.reduce(function(s,x){return s+x},0)/a.length:0}
+
+var COUNTRIES=[
+ {n:"France",t:"v",c:["#0055A4","#FFFFFF","#EF4135"]},
+ {n:"Italy",t:"v",c:["#009246","#FFFFFF","#CE2B37"]},
+ {n:"Ireland",t:"v",c:["#169B62","#FFFFFF","#FF883E"]},
+ {n:"Belgium",t:"v",c:["#000000","#FAE042","#ED2939"]},
+ {n:"Romania",t:"v",c:["#002B7F","#FCD116","#CE1126"]},
+ {n:"Nigeria",t:"v",c:["#008751","#FFFFFF","#008751"]},
+ {n:"Germany",t:"h",c:["#000000","#DD0000","#FFCE00"]},
+ {n:"Netherlands",t:"h",c:["#AE1C28","#FFFFFF","#21468B"]},
+ {n:"Russia",t:"h",c:["#FFFFFF","#0039A6","#D52B1E"]},
+ {n:"Poland",t:"h",c:["#FFFFFF","#DC143C"]},
+ {n:"Indonesia",t:"h",c:["#CE1126","#FFFFFF"]},
+ {n:"Austria",t:"h",c:["#ED2939","#FFFFFF","#ED2939"]},
+ {n:"Hungary",t:"h",c:["#CE2939","#FFFFFF","#477050"]},
+ {n:"Ukraine",t:"h",c:["#0057B7","#FFD700"]},
+ {n:"India",t:"h",c:["#FF9933","#FFFFFF","#138808"],ring:"#000080"},
+ {n:"Japan",t:"disc",bg:"#FFFFFF",d:"#BC002D",x:150},
+ {n:"Bangladesh",t:"disc",bg:"#006A4E",d:"#F42A41",x:135},
+ {n:"Sweden",t:"cross",bg:"#006AA7",d:"#FECC00",o:"#FECC00"},
+ {n:"Denmark",t:"cross",bg:"#C8102E",d:"#FFFFFF",o:"#FFFFFF"},
+ {n:"Finland",t:"cross",bg:"#FFFFFF",d:"#003580",o:"#003580"}
+];
+
+function flagSVG(f){
+  var W=300,H=200,s='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flag">',i,n;
+  if(f.t==="v"){n=f.c.length;for(i=0;i<n;i++)s+='<rect x="'+(i*W/n)+'" y="0" width="'+(W/n+0.5)+'" height="'+H+'" fill="'+f.c[i]+'"/>';}
+  else if(f.t==="h"){
+    n=f.c.length;var hh=(n===2)?H/2:H/n;
+    for(i=0;i<n;i++)s+='<rect x="0" y="'+(i*hh)+'" width="'+W+'" height="'+(hh+0.5)+'" fill="'+f.c[i]+'"/>';
+    if(f.ring)s+='<circle cx="150" cy="100" r="28" fill="none" stroke="'+f.ring+'" stroke-width="4"/><circle cx="150" cy="100" r="4" fill="'+f.ring+'"/>';
+  }
+  else if(f.t==="disc"){s+='<rect width="'+W+'" height="'+H+'" fill="'+f.bg+'"/><circle cx="'+f.x+'" cy="100" r="60" fill="'+f.d+'"/>';}
+  else if(f.t==="cross"){
+    s+='<rect width="'+W+'" height="'+H+'" fill="'+f.bg+'"/>';
+    if(f.n==="Finland"){}
+    s+='<rect x="90" y="0" width="36" height="'+H+'" fill="'+f.d+'"/><rect x="0" y="82" width="'+W+'" height="36" fill="'+f.d+'"/>';
+  }
+  return s+'</svg>';
+}
+
+var IN_ICON={f:"🏰",t:"🛕",m:"🕌",b:"🏛️",s:"☸️",c:"⛰️",g:"🗿",r:"🌉",h:"⛪",w:"🗼",z:"🌳"};
+var INDIA=[["Uttar Pradesh","m Taj Mahal","f Agra Fort","f Fatehpur Sikri","m Bara Imambara","t Kashi Vishwanath Temple","s Sarnath Stupa"],
+["Delhi","f Red Fort","w Qutub Minar","b India Gate","m Humayun’s Tomb","t Lotus Temple","t Akshardham Temple"],
+["Rajasthan","b Hawa Mahal","f Amber Fort","f Mehrangarh Fort","b City Palace Udaipur","f Jaisalmer Fort","f Chittorgarh Fort","b Jantar Mantar Jaipur","t Dilwara Temples"],
+["Maharashtra","b Gateway of India","c Ajanta Caves","c Ellora Caves","b Chhatrapati Shivaji Terminus","f Shaniwar Wada","c Elephanta Caves"],
+["Telangana","m Charminar","f Golconda Fort","t Ramappa Temple","f Warangal Fort","m Mecca Masjid"],
+["Tamil Nadu","t Meenakshi Temple","t Brihadeeswarar Temple","t Shore Temple Mahabalipuram","t Ramanathaswamy Temple","g Vivekananda Rock Memorial","f Fort St George"],
+["Karnataka","m Gol Gumbaz","t Virupaksha Temple Hampi","b Mysore Palace","t Chennakeshava Temple Belur","c Badami Cave Temples","t Murudeshwar Temple","b Vidhana Soudha"],
+["Odisha","t Konark Sun Temple","t Jagannath Temple Puri","t Lingaraj Temple","c Udayagiri and Khandagiri Caves"],
+["West Bengal","b Victoria Memorial","r Howrah Bridge","t Dakshineswar Kali Temple","t Belur Math","b Hazarduari Palace"],
+["Madhya Pradesh","t Khajuraho Temples","s Sanchi Stupa","f Gwalior Fort","t Mahakaleshwar Temple","c Bhimbetka Rock Shelters","b Jahaz Mahal Mandu"],
+["Gujarat","t Somnath Temple","b Rani ki Vav","t Modhera Sun Temple","g Statue of Unity","t Dwarkadhish Temple","b Laxmi Vilas Palace"],
+["Punjab","t Golden Temple","b Jallianwala Bagh","t Anandpur Sahib Gurdwara"],
+["Uttarakhand","t Kedarnath Temple","t Badrinath Temple","b Har Ki Pauri"],
+["Jammu and Kashmir","t Vaishno Devi Temple","f Hari Parbat Fort"],
+["Kerala","t Padmanabhaswamy Temple","f Bekal Fort","b Mattancherry Palace","h St Francis Church Kochi","t Guruvayur Temple"],
+["Andhra Pradesh","t Tirumala Venkateswara Temple","c Undavalli Caves","c Belum Caves","s Amaravati Stupa"],
+["Bihar","t Mahabodhi Temple","s Nalanda Ruins","b Golghar Patna","f Rohtasgarh Fort"],
+["Assam","t Kamakhya Temple","b Rang Ghar","f Talatal Ghar"],
+["Himachal Pradesh","t Hadimba Temple","s Key Monastery","t Baijnath Temple"],
+["Goa","h Basilica of Bom Jesus","f Fort Aguada","h Se Cathedral"],
+["Sikkim","s Rumtek Monastery"],
+["Haryana","z Pinjore Gardens","m Sheikh Chilli’s Tomb"],
+["Arunachal Pradesh","s Tawang Monastery"],
+["Jharkhand","t Baidyanath Temple"]];
+function indiaList(){var out=[];INDIA.forEach(function(g){for(var i=1;i<g.length;i++)out.push({s:g[0],ic:IN_ICON[g[i].charAt(0)],n:g[i].slice(2)})});return out}
+var FOODS=[["Pizza","🍕"],["Burger","🍔"],["Sushi","🍣"],["Taco","🌮"],["Noodles","🍜"],["Curry and Rice","🍛"],["Croissant","🥐"],["Salad","🥗"],["Doughnut","🍩"],["Ice Cream","🍦"],["Chocolate","🍫"],["Pancakes","🥞"],["Cheese","🧀"],["French Fries","🍟"],["Hot Dog","🌭"],["Sandwich","🥪"],["Popcorn","🍿"],["Dumplings","🥟"],["Cake","🍰"],["Cookie","🍪"]];
+var GAMES=[["Minecraft","⛏️🧱🌳"],["Pac-Man","🟡👻🍒"],["Tetris","🟦🟨🟥⬇️"],["Super Mario","🍄🐢🔧"],["Pokémon","⚡🔴⚪"],["Fortnite","🏝️🔫🏗️"],["Among Us","🚀🔪🧑‍🚀"],["Angry Birds","🐦🐷🏰"],["Subway Surfers","🚆🏃🛹"],["Candy Crush","🍬🍭🧩"],["Chess","♟️👑🧠"],["FIFA","⚽🎮🏆"],["Clash of Clans","🏰⚔️🛡️"],["Snake","🐍🍎"],["Zelda","🗡️🛡️🧝"],["Sonic","🦔💨💍"],["Flappy Bird","🐤🟩"],["Fruit Ninja","🍉🔪🥷"],["Plants vs Zombies","🌻🧟"],["Ludo","🎲🔴🟢"]];
+var CAPS=[["France","Paris"],["Germany","Berlin"],["Italy","Rome"],["Spain","Madrid"],["Portugal","Lisbon"],["United Kingdom","London"],["Ireland","Dublin"],["Netherlands","Amsterdam"],["Belgium","Brussels"],["Switzerland","Bern"],["Austria","Vienna"],["Poland","Warsaw"],["Sweden","Stockholm"],["Norway","Oslo"],["Denmark","Copenhagen"],["Finland","Helsinki"],["Greece","Athens"],["Turkey","Ankara"],["Russia","Moscow"],["Ukraine","Kyiv"],["Hungary","Budapest"],["Czech Republic","Prague"],["Romania","Bucharest"],["India","New Delhi"],["Pakistan","Islamabad"],["Bangladesh","Dhaka"],["Nepal","Kathmandu"],["China","Beijing"],["Japan","Tokyo"],["South Korea","Seoul"],["Thailand","Bangkok"],["Vietnam","Hanoi"],["Indonesia","Jakarta"],["Philippines","Manila"],["Malaysia","Kuala Lumpur"],["Australia","Canberra"],["New Zealand","Wellington"],["Canada","Ottawa"],["United States","Washington, D.C."],["Mexico","Mexico City"],["Brazil","Brasília"],["Argentina","Buenos Aires"],["Chile","Santiago"],["Peru","Lima"],["Colombia","Bogotá"],["Egypt","Cairo"],["Nigeria","Abuja"],["Kenya","Nairobi"],["Saudi Arabia","Riyadh"],["Iran","Tehran"]];
+
+
+var QUIZZES=[
+ {id:"flags",name:"Countries and Their Flags",desc:"Identify the country from its flag",n:20},
+ {id:"capitals",name:"Countries and Their Capitals",desc:"Match each country to its capital city",n:50},
+ {id:"games",name:"Guess the Game",desc:"Work out the game from emoji clues",n:20},
+ {id:"food",name:"Guess the Food",desc:"Name the dish from its picture",n:20},
+ {id:"india",name:"Monuments of India",desc:"Guess the state of each monument",n:100}
+];
+var NAMES={};QUIZZES.forEach(function(q){NAMES[q.id]=q.name});
+
+/* ---------- Tabs ---------- */
+function tab(t){
+  ["quiz","prog","ai"].forEach(function(x){$("t-"+x).classList.toggle("hidden",x!==t)});
+  Array.prototype.forEach.call($("tabs").children,function(b){b.classList.toggle("on",b.getAttribute("data-tab")===t)});
+  if(t==="prog")renderProg();
+}
+Array.prototype.forEach.call($("tabs").children,function(b){b.onclick=function(){tab(b.getAttribute("data-tab"))}});
+
+/* ---------- Scores storage ---------- */
+var KEY="edupad_scores_v1",GKEY="edupad_goal_v1",data=[],goal=80;
+(function(){
+  try{var s=localStorage.getItem(KEY);data=s?JSON.parse(s):[];if(!Array.isArray(data))data=[]}catch(e){data=[]}
+  try{var g=parseFloat(localStorage.getItem(GKEY));if(g>0&&g<=100)goal=g}catch(e){}
+})();
+function saveData(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+function addScore(name,pct){data.push({id:Date.now()+Math.random(),quiz:name,pct:pct,t:Date.now()});saveData()}
+
+/* ---------- Quizzes ---------- */
+function qshow(id){["qHome","qPlay","qRes"].forEach(function(x){$(x).classList.toggle("hidden",x!==id)})}
+QUIZZES.forEach(function(q){
+  var r=document.createElement("div");r.className="quizrow";r.setAttribute("role","button");r.tabIndex=0;
+  r.innerHTML="<div><b></b><p></p></div><span class='tag'></span>";
+  r.querySelector("b").textContent=q.name;r.querySelector("p").textContent=q.desc;r.querySelector(".tag").textContent=q.n+" questions";
+  r.onclick=function(){begin(q.id)};
+  r.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();begin(q.id)}};
+  $("qList").appendChild(r);
+});
+var qs,idx,score,answered,missed,cur="flags";
+function mk(list,nameOf,build){
+  return shuffle(list).map(function(it){
+    var wrong=shuffle(list.filter(function(x){return nameOf(x)!==nameOf(it)})).slice(0,3);
+    return build(it,wrong);
+  });
+}
+function begin(id){
+  cur=id||cur;
+  if(cur==="flags")qs=mk(COUNTRIES,function(x){return x.n},function(c,w){return {c:c,f:c,sub:"",title:"Which country’s flag is this?",opts:shuffle([c].concat(w)).map(function(x){return x.n})}});
+  else if(cur==="india"){
+    var sts=INDIA.map(function(g){return g[0]});
+    qs=shuffle(indiaList()).map(function(m){
+      var w=shuffle(sts.filter(function(x){return x!==m.s})).slice(0,3);
+      return {c:{n:m.s},f:null,clue:m.ic,sub:m.n,title:"In which state or UT is "+m.n+"?",opts:shuffle([m.s].concat(w))};
+    });
+  }
+  else if(cur==="food")qs=mk(FOODS,function(x){return x[0]},function(g,w){return {c:{n:g[0]},f:null,clue:g[1],sub:"",title:"What food is this?",opts:shuffle([g].concat(w)).map(function(x){return x[0]})}});
+  else if(cur==="games")qs=mk(GAMES,function(x){return x[0]},function(g,w){return {c:{n:g[0]},f:null,clue:g[1],sub:"",title:"Which game do these emoji clues describe?",opts:shuffle([g].concat(w)).map(function(x){return x[0]})}});
+  else qs=mk(CAPS,function(x){return x[0]},function(p,w){return {c:{n:p[1]},f:null,sub:p[0],title:"What is the capital of "+p[0]+"?",opts:shuffle([p].concat(w)).map(function(x){return x[1]})}});
+  idx=0;score=0;missed=[];qshow("qPlay");render();
+}
+function render(){
+  var q=qs[idx];answered=false;
+  $("qnum").textContent="Question "+(idx+1)+" of "+qs.length;
+  $("qscore").textContent="Score: "+score;
+  $("prog").style.width=(idx/qs.length*100)+"%";
+  $("qtitle").textContent=q.title;
+  $("flag").style.display=(q.f||q.clue)?"flex":"none";
+  if(q.clue){$("flag").textContent=q.clue;$("flag").style.fontSize="56px"}
+  else{$("flag").style.fontSize="";$("flag").innerHTML=q.f?flagSVG(q.f):""}
+  $("next").classList.add("hidden");
+  $("next").textContent=(idx===qs.length-1)?"See results":"Next";
+  var box=$("opts");box.innerHTML="";
+  q.opts.forEach(function(name){
+    var b=document.createElement("button");b.className="opt";b.textContent=name;
+    b.onclick=function(){pick(b,name)};box.appendChild(b);
+  });
+  $("t-quiz").scrollTop=0;
+}
+function pick(btn,name){
+  if(answered)return;answered=true;
+  var q=qs[idx],ok=(name===q.c.n);
+  if(ok){score++;btn.classList.add("good")}
+  else{btn.classList.add("bad");missed.push({ans:q.c.n,you:name,q:q.sub})}
+  Array.prototype.forEach.call($("opts").children,function(b){b.disabled=true;if(b.textContent===q.c.n)b.classList.add("good")});
+  $("qscore").textContent="Score: "+score;
+  $("next").classList.remove("hidden");
+}
+function finish(){
+  qshow("qRes");
+  var pct=r1(score/qs.length*100);
+  $("final").textContent=score+" / "+qs.length+" ("+pct+"%)";
+  var p=score/qs.length;
+  $("msg").textContent=p>=0.9?"Outstanding work!":p>=0.7?"Great job!":p>=0.5?"Good effort. Keep practising!":"Keep learning. You’ll get there!";
+  addScore(NAMES[cur],pct);
+  $("saved").textContent="Saved to Progress ✓";
+  var r=$("review");r.innerHTML="";
+  if(missed.length){
+    var h=document.createElement("b");h.textContent="Review your misses";r.appendChild(h);
+    missed.forEach(function(m){
+      var d=document.createElement("div");d.className="rev";d.innerHTML="<span></span><span></span>";
+      d.children[0].textContent=(m.q?m.q+" – ":"")+"Correct: "+m.ans;d.children[1].textContent="You chose: "+m.you;r.appendChild(d);
+    });
+  }
+  $("t-quiz").scrollTop=0;
+}
+$("next").onclick=function(){idx++;if(idx>=qs.length)finish();else render()};
+$("again").onclick=function(){begin(cur)};
+$("menu").onclick=function(){qshow("qHome")};
+$("toProg").onclick=function(){tab("prog")};
+
+/* ---------- Progress ---------- */
+(function(){
+  var s=$("pQuiz");
+  QUIZZES.forEach(function(q){var o=document.createElement("option");o.textContent=q.name;s.appendChild(o)});
+  var o=document.createElement("option");o.value="__other";o.textContent="Other quiz…";s.appendChild(o);
+})();
+function levelOf(a){return a>=80?"Excellent":a>=60?"Proficient":a>=40?"Developing":"Beginner"}
+function chart(){
+  var W=300,H=130,L=24,B=16,n=data.length;
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Score trend" style="width:100%;height:auto;display:block">';
+  [0,50,100].forEach(function(v){var y=H-B-(v/100)*(H-B-8);s+='<line x1="'+L+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="2" y="'+(y+3)+'" font-size="9" fill="var(--muted)">'+v+'</text>'});
+  var gy=H-B-(goal/100)*(H-B-8);
+  s+='<line x1="'+L+'" x2="'+W+'" y1="'+gy+'" y2="'+gy+'" stroke="var(--good)" stroke-dasharray="4 3"/>';
+  var pts=data.map(function(d,i){return [n===1?(L+W)/2:L+8+i*((W-L-16)/(n-1)),H-B-(d.pct/100)*(H-B-8)]});
+  if(n>1)s+='<polyline fill="none" stroke="var(--blue)" stroke-width="2.5" points="'+pts.map(function(p){return p[0]+","+p[1]}).join(" ")+'"/>';
+  pts.forEach(function(p){s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.5" fill="var(--blue)"/>'});
+  s+='<text x="'+(L+2)+'" y="'+(H-3)+'" font-size="9" fill="var(--muted)">Oldest</text><text x="'+(W-34)+'" y="'+(H-3)+'" font-size="9" fill="var(--muted)">Latest</text></svg>';
+  $("pChart").innerHTML=s;
+}
+function renderProg(){
+  var has=data.length>0;
+  $("pNo").classList.toggle("hidden",has);$("pDash").classList.toggle("hidden",!has);$("pClear").classList.toggle("hidden",!has);
+  if(has){
+    var ps=data.map(function(d){return d.pct}),a=avg(ps),last=ps[ps.length-1];
+    $("pAvg").textContent=r1(a)+"%";$("pBest").textContent=r1(Math.max.apply(null,ps))+"%";
+    $("pLast").textContent=r1(last)+"%";$("pCnt").textContent=ps.length;
+    $("pLvl").textContent="Level: "+levelOf(a);
+    $("pGtxt").textContent=a>=goal?"Target reached":r1(goal-a)+" points to target";
+    $("pGbar").style.width=Math.min(100,a/goal*100)+"%";
+    var m;
+    if(ps.length<2)m="Add more scores to see whether you are improving.";
+    else{
+      var diff=r1(last-ps[ps.length-2]),first=r1(last-ps[0]);
+      m=(diff>0?"Your latest score is up "+diff+" points from the previous one.":diff<0?"Your latest score is down "+Math.abs(diff)+" points from the previous one. Review the questions you missed.":"Your latest score matches the previous one.")+" Since your first quiz you have "+(first>=0?"gained ":"lost ")+Math.abs(first)+" points.";
+    }
+    $("pMsg").textContent=m;chart();
+  }
+  var map={},names=[];
+  data.forEach(function(d){if(!map[d.quiz]){map[d.quiz]=[];names.push(d.quiz)}map[d.quiz].push(d.pct)});
+  var bq=$("pBy");bq.innerHTML=names.length?"":'<div class="empty">Nothing to show yet.</div>';
+  names.forEach(function(q){
+    var v=map[q],d=document.createElement("div");d.className="row";
+    d.innerHTML='<div><span></span><small></small></div><span class="pct"></span>';
+    d.querySelector("span").textContent=q;
+    d.querySelector("small").textContent=v.length+(v.length===1?" attempt":" attempts")+", best "+r1(Math.max.apply(null,v))+"%";
+    d.querySelector(".pct").textContent=r1(avg(v))+"%";bq.appendChild(d);
+  });
+  var h=$("pHist");h.innerHTML=data.length?"":'<div class="empty">No scores saved.</div>';
+  data.slice().reverse().forEach(function(e){
+    var d=document.createElement("div");d.className="row";
+    d.innerHTML='<div style="flex:1"><span></span><small></small></div><span class="pct"></span><button class="x" aria-label="Delete score">&times;</button>';
+    d.querySelector("span").textContent=e.quiz;
+    d.querySelector("small").textContent=new Date(e.t).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+    d.querySelector(".pct").textContent=r1(e.pct)+"%";
+    d.querySelector(".x").onclick=function(){data=data.filter(function(x){return x.id!==e.id});saveData();renderProg()};
+    h.appendChild(d);
+  });
+}
+$("pQuiz").onchange=function(){$("pOtherWrap").classList.toggle("hidden",$("pQuiz").value!=="__other")};
+$("pAdd").onclick=function(){
+  var err=$("pErr");err.textContent="";
+  var raw=$("pPct").value.trim(),v=parseFloat(raw);
+  if(raw===""||isNaN(v)){err.textContent="Please enter your score as a number.";return}
+  if(v<0||v>100){err.textContent="The score must be between 0 and 100.";return}
+  var q=$("pQuiz").value;
+  if(q==="__other"){q=$("pOther").value.trim();if(!q){err.textContent="Please type the quiz name.";return}}
+  addScore(q,v);$("pPct").value="";renderProg();
+};
+$("pPct").onkeydown=function(e){if(e.key==="Enter")$("pAdd").click()};
+$("pGoal").onchange=function(){
+  var g=parseFloat($("pGoal").value);
+  if(!(g>0&&g<=100)){$("pGoal").value=goal;return}
+  goal=g;try{localStorage.setItem(GKEY,String(g))}catch(e){}renderProg();
+};
+$("pClear").onclick=function(){if(confirm("Delete all saved scores?")){data=[];saveData();renderProg()}};
+$("pGoal").value=goal;renderProg();
+
+/* ---------- AI Tutor ---------- */
+var SUBJ=["All subjects","Maths","Science","English","History","Geography","Coding","Exam tips"];
+var STARTS=["Explain photosynthesis in simple words","Solve: 2x + 5 = 17 step by step","What causes the seasons?","Help me write a paragraph about my school","Make a study plan for my exams"];
+var subj="All subjects",hist=[],busy=false,ctl=null,sample=null;
+function md(t){
+  return t.split(/(```[\s\S]*?(?:```|$))/).map(function(p){
+    if(p.indexOf("```")===0)return "<pre>"+esc(p.replace(/^```\w*\n?/,"").replace(/```$/,""))+"</pre>";
+    p=esc(p).replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/^#{1,4}\s*(.+)$/gm,"<b>$1</b>").replace(/^\s*[-*]\s+/gm,"• ");
+    return p.replace(/\n/g,"<br>");
+  }).join("");
+}
+function sysText(){
+  return "You are EduPad AI, a friendly and patient tutor inside a student learning tablet. Help with any educational problem: maths, science, languages, history, geography, coding, homework, projects, essays, exam preparation and study skills. "+
+  "Student level: "+$("aLvl").value+". Current subject focus: "+subj+". "+
+  "Explain step by step in simple language suited to that level, use short examples, and show the working for maths. "+
+  "For homework, help the student understand, and give the full answer when they ask for it. End longer explanations with one quick check question or a tip. "+
+  "Be encouraging, concise and accurate. If you are unsure, say so. You have no live internet access. Keep replies age-appropriate and decline anything harmful. Plain text with light formatting only (no LaTeX).";
+}
+function aAdd(cls,text){
+  var d=document.createElement("div");d.className="b "+cls;
+  if(cls==="u")d.textContent=text;else d.innerHTML=md(text);
+  $("aMsgs").appendChild(d);$("aMsgs").scrollTop=1e9;return d;
+}
+function welcome(){
+  var m=$("aMsgs");m.innerHTML="";
+  var w=document.createElement("div");w.className="welcome";
+  w.innerHTML="<div style='font-size:40px'>🎓</div><h2>Hi, I’m EduPad AI</h2><div>Ask me anything about your studies.</div><div class='starts'></div>";
+  STARTS.forEach(function(s){var b=document.createElement("button");b.className="chip";b.textContent=s;b.onclick=function(){send(s)};w.querySelector(".starts").appendChild(b)});
+  m.appendChild(w);
+}
+function setBusy(v){busy=v;var g=$("aGo");g.textContent=v?"Stop":"Send";g.classList.toggle("stop",v)}
+async function send(text){
+  text=(text||$("aIn").value).trim();
+  if(!text||busy)return;
+  if(!sample){aAdd("a err","The AI tutor isn’t available in this view. Please open EduPad from claude.ai while signed in.");return}
+  if(!hist.length)$("aMsgs").innerHTML="";
+  $("aIn").value="";$("aIn").style.height="auto";
+  aAdd("u",text);hist.push({role:"user",content:text});
+  var bub=aAdd("a","Thinking…");setBusy(true);ctl=new AbortController();
+  var msgs=[{role:"user",content:sysText()},{role:"assistant",content:"Understood. I’m EduPad AI and I’m ready to help the student."}].concat(hist.slice(-14));
+  try{
+    var r=await sample(msgs,{cache:false,signal:ctl.signal,onText:function(o){bub.innerHTML=md(o.text);$("aMsgs").scrollTop=1e9}});
+    bub.innerHTML=md(r.text);hist.push({role:"assistant",content:r.text});
+  }catch(e){
+    if(e&&e.text){bub.innerHTML=md(e.text);hist.push({role:"assistant",content:e.text})}
+    else{
+      hist.pop();bub.classList.add("err");
+      bub.textContent=(e&&e.code==="not_granted")?"Permission was not given, so I can’t answer. Tap Send again and allow access.":
+        (e&&e.code==="rate_limited")?"Too many questions at once. Please wait a moment and try again.":
+        (ctl&&ctl.signal.aborted)?"Stopped.":"Sorry, something went wrong. Please try again.";
+    }
+  }
+  setBusy(false);ctl=null;
+}
+SUBJ.forEach(function(s){
+  var b=document.createElement("button");b.className="chip"+(s===subj?" on":"");b.textContent=s;
+  b.onclick=function(){subj=s;Array.prototype.forEach.call($("aChips").querySelectorAll(".chip[data-s]"),function(c){c.classList.toggle("on",c===b)})};
+  b.setAttribute("data-s","1");
+  $("aChips").insertBefore(b,$("aClr"));
+});
+$("aGo").onclick=function(){if(busy&&ctl)ctl.abort();else send()};
+$("aIn").onkeydown=function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}};
+$("aIn").oninput=function(){this.style.height="auto";this.style.height=Math.min(this.scrollHeight,120)+"px"};
+$("aClr").onclick=function(){if(busy&&ctl)ctl.abort();hist=[];welcome()};
+welcome();
+(async function(){try{sample=await claude.use("sample")}catch(e){sample=null}})();
+</script>
+</body>
+</html>
